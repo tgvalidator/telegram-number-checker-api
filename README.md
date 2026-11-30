@@ -1,39 +1,33 @@
-# Telegram Number Checker API — Single & Batch Checks | TG Validator
+# Telegram Registration Check API | TG Validator
 
-The **TG Validator Telegram Number Checker API** verifies Telegram registration for one phone number or a batch of up to 100 numbers. It returns synchronous JSON results through `service_type=tg`, supports E.164 phone numbers, and uses an `X-API-Key` header. This is the official TG Validator example repository, with integrations in seven languages.
+Confirm whether a number is registered on Telegram — useful for checking a contact list before you send. This is the official TG Validator example repository for synchronous single and multi checks (up to 100 numbers per request), with runnable clients in seven languages.
 
-- **Product page:** https://tgvalidator.com/products/tg
 - **API documentation:** https://tgvalidator.com/api-docs
-- **API base URL:** `https://tgvalidator.com`
-- **Authentication:** `X-API-Key`
+- **API base URL:** `https://api.tgvalidator.com`
+- **Authentication:** `X-API-Key` header
 - **Get an API key:** https://tgvalidator.com/register?utm_source=github&utm_medium=referral&utm_campaign=tgvalidator_telegram-number-checker-api
+- **Pricing:** https://tgvalidator.com/pricing
 
-## What does the TG Validator Telegram Number Checker verify?
+## Products in this repository
 
-The API returns a `registered` boolean when Telegram registration can be determined. A successful single check uses `code=0`. In batch results, `exists=true` means a determined result is present; `exists=false` means the item is undetermined and must not be treated as unregistered. This repository covers the `tg` registration product and does not return activity, avatar, profile, or private Telegram content.
+| Product | Code | How it runs | Input | Product page |
+|---|---|---|---|---|
+| Telegram Registration Check | `tg` | Synchronous (single or multi) | phone number (E.164) | https://tgvalidator.com/products/tg |
 
-| API fact | Value |
-|---|---|
-| Product code | `tg` |
-| Input | E.164 phone number |
-| Single endpoint | `POST /api/v1/check` |
-| Batch endpoint | `POST /api/v1/batch-check` |
-| Batch size | 1–100 numbers |
-| Processing mode | Synchronous |
-| Primary result | `registered` |
+## Telegram Registration Check (`tg`)
 
-## How do I check one Telegram number?
+Confirm whether a number is registered on Telegram — useful for checking a contact list before you send.
 
-Send one E.164 phone number to the single-check endpoint:
+### Single check — `POST /api/v1/check`
 
 ```bash
-curl -X POST 'https://tgvalidator.com/api/v1/check' \
-  -H 'X-API-Key: YOUR_API_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"service_type":"tg","identifier":"+14155550100"}'
+curl -X POST "https://api.tgvalidator.com/api/v1/check" \
+  -H "X-API-Key: sk_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "service_type": "tg", "identifier": "+12025550101" }'
 ```
 
-A determined response uses this envelope:
+**Registered**
 
 ```json
 {
@@ -41,90 +35,143 @@ A determined response uses this envelope:
   "msg": "ok",
   "data": {
     "service_type": "tg",
-    "identifier": "+14155550100",
-    "registered": true
+    "identifier": "+12025550101",
+    "registered": true,
+    "banned": false
   }
 }
 ```
 
-Accept `registered=false` only when `code=0`. Error code `42200` represents an undetermined check and returns no result data.
+**Not registered**
 
-## How do I check Telegram numbers in a batch?
-
-Submit 1–100 numbers with one `service_type`. Results preserve input order.
-
-```bash
-curl -X POST 'https://tgvalidator.com/api/v1/batch-check' \
-  -H 'X-API-Key: YOUR_API_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"service_type":"tg","identifiers":["+14155550100","+442079460000"]}'
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "service_type": "tg",
+    "identifier": "+12025550102",
+    "registered": false,
+    "banned": null
+  }
+}
 ```
 
-The batch response contains `service_type`, `total`, `succeeded`, `failed`, and an ordered `results` array. Every item has `identifier` and `exists`; `registered` is present only when `exists=true`.
+| Field | Type | Description |
+|---|---|---|
+| `registered` | boolean | Whether the number is registered on Telegram. false can mean unregistered or banned; check banned separately. |
+| `banned` | boolean | null |
 
-## What are the response fields?
+### Multi check — `POST /api/v1/batch-check`
 
-| Field | Description |
+Send 1–100 numbers with one `service_type`. Results keep the input order and each item is billed on its own.
+
+```bash
+curl -X POST "https://api.tgvalidator.com/api/v1/batch-check" \
+  -H "X-API-Key: sk_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "service_type": "tg", "identifiers": ["+12025550101", "+12025550102", "12345"] }'
+```
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "service_type": "tg",
+    "total": 3,
+    "succeeded": 2,
+    "failed": 1,
+    "results": [
+      {
+        "identifier": "+12025550101",
+        "exists": true,
+        "registered": true,
+        "banned": false
+      },
+      {
+        "identifier": "+12025550102",
+        "exists": true,
+        "registered": false,
+        "banned": null
+      },
+      {
+        "identifier": "12345",
+        "exists": false
+      }
+    ]
+  }
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `identifier` | string | Valid numbers are normalized to E.164. Invalid numbers retain the submitted value and return exists: false. |
+| `exists` | boolean | Whether this number produced a result. false means the format was invalid, the result was undetermined, or the check failed; when false, none of the fields below are present. |
+| `registered` | boolean | Whether the number is registered. Present only when exists is true, with the same meaning as the single check. |
+| `banned` | boolean | null |
+
+`exists: false` means the item has no result (invalid format, undetermined or failed). Never read it as a negative answer.
+
+## Limits, timeouts and errors
+
+- **5 requests in flight per user.** Single and multi checks share this limit; a multi request counts as one request. Only one multi check per account runs at a time.
+- **Timeouts:** 60 seconds for a single check, 300 seconds for a multi check. A timed-out multi check fails as a whole and is refunded in full.
+- Undetermined results return HTTP `422` with code `42200` and are not charged.
+- `GET /api/v1/balance` returns the balance in USD micros (`data.balance_micros`, 1,000,000 = USD 1).
+
+| Code | Meaning |
 |---|---|
-| `service_type` | Product code used for the check. |
-| `identifier` | Submitted phone number echoed by the API. |
-| `registered` | Whether Telegram registration was detected. |
-| `exists` | In a batch item, whether a determined result exists. |
+| `40000` | Unsupported service type or conflicting request fields |
+| `40001` | Invalid JSON body |
+| `40002` | Invalid number |
+| `40100` | Missing or invalid API key |
+| `40200` | Insufficient balance |
+| `42200` | The number could not be determined at this time; no data, not charged |
+| `42900` | A usage quota is exhausted, or there are too many unfinished orders |
+| `42901` | All five in-flight slots are busy, or a multi check is already running; not charged, honor `Retry-After` |
+| `50303` | At capacity right now; not charged, retry after `Retry-After` seconds |
+| `50400` | Did not finish within its timeout; not charged |
+| `50300` | Validation service maintenance |
 
-## What are the limits and error codes?
-
-- The shared user limit is 200 submitted numbers per UTC minute and 5 concurrent checks. A batch counts by number, not by HTTP request.
-- Only one batch may be in flight per user. A second batch is rejected with code `42901`.
-- The whole batch is rejected before processing when the balance cannot cover all submitted numbers; successful batch items are billed independently.
-- `42900` means rate limited; honor `Retry-After`. `42901` means all applicable concurrency slots are occupied. Neither rejection is charged.
-- `40000`/`40001`/`40002` are request, JSON, or phone-format errors; `40100` is an invalid key; `40200` is insufficient balance; `42200` is undetermined and uncharged; `50300` is temporary maintenance.
-- `GET /api/v1/balance` returns the current balance in `data.balance_micros`.
-
-Keep the key on a trusted server and read it from `TGVALIDATOR_API_KEY`. Never commit it or expose it in production browser code. Retry only rate-limited or transient failures.
+Do not blindly repeat a request after an uncertain client-side timeout; check your balance or task first.
 
 ## Runnable examples in seven languages
 
-| Language | Example |
-|---|---|
-| Python | [`examples/python`](examples/python) |
-| Node.js | [`examples/nodejs`](examples/nodejs) |
-| Go | [`examples/go`](examples/go) |
-| Java | [`examples/java`](examples/java) |
-| C# | [`examples/csharp`](examples/csharp) |
-| PHP | [`examples/php`](examples/php) |
-| Shell / curl | [`examples/shell`](examples/shell) |
+Every client reads the key from `TGVALIDATOR_API_KEY` and supports `MODE` = `single`, `batch`.
 
-Python and Node.js also support `MODE=batch`. The curl examples above document the same single and batch contracts used by every client.
+| Language | Folder | Run |
+|---|---|---|
+| Python | [`examples/python`](examples/python) | `python3 client.py` |
+| Node.js | [`examples/nodejs`](examples/nodejs) | `node client.js` |
+| Go | [`examples/go`](examples/go) | `go run .` |
+| Java | [`examples/java`](examples/java) | `java Client.java` |
+| C# | [`examples/csharp`](examples/csharp) | `dotnet run` |
+| PHP | [`examples/php`](examples/php) | `php client.php` |
+| Shell / curl | [`examples/shell`](examples/shell) | `./client.sh` |
+
+`examples/numbers.txt` contains reserved example identifiers that only show the file format. Use your own authorized list.
 
 ## Frequently asked questions
 
-### Does `exists=false` mean the number is not registered?
+### Does `exists: false` mean the account does not exist?
 
-No. It means the batch item is undetermined. Treat a number as unregistered only when a determined result explicitly returns `registered=false`.
+No. In a multi check it means that item produced no result. Only a determined answer such as `registered: false` is a negative.
 
-### How many numbers can one batch contain?
+### Where is the price?
 
-Between 1 and 100 E.164 phone numbers. The shared rate limit counts submitted numbers, not requests.
-
-### Where can I find current pricing?
-
-See the [TG Validator pricing page](https://tgvalidator.com/pricing). This repository intentionally does not hard-code a price.
+See the [TG Validator pricing page](https://tgvalidator.com/pricing). This repository does not hard-code prices.
 
 ## Official resources and responsible use
 
-- **Product:** https://tgvalidator.com/products/tg
-- **Documentation:** https://tgvalidator.com/api-docs
-- **Registration:** https://tgvalidator.com/register?utm_source=github&utm_medium=referral&utm_campaign=tgvalidator_telegram-number-checker-api
-- **Pricing:** https://tgvalidator.com/pricing
-- **OpenAPI contract:** [`openapi.yaml`](openapi.yaml)
-- **License:** [MIT](LICENSE) for the sample code
+- Documentation: https://tgvalidator.com/api-docs
+- Registration: https://tgvalidator.com/register?utm_source=github&utm_medium=referral&utm_campaign=tgvalidator_telegram-number-checker-api
+- Pricing: https://tgvalidator.com/pricing
+- OpenAPI contract: [`openapi.yaml`](openapi.yaml) · Machine-readable facts: [`product.json`](product.json) · [`llms.txt`](llms.txt)
+- License: [MIT](LICENSE) for the sample code
 
-Use this API only for identifiers you are authorized to process and comply with applicable privacy laws and platform terms. Telegram trademarks belong to their respective owners; no affiliation or endorsement is implied.
+Process only identifiers you are authorized to check and follow applicable privacy laws and platform terms. Telegram and related marks belong to their owners; no affiliation or endorsement is implied.
 
 ---
 
-*Last reviewed: 2026-10-30 · Maintained by TG Validator. Canonical product page: https://tgvalidator.com/products/tg*
-
-## Current response and timeout contract
-
-Result fields are directly in `data`: `service_type`, `identifier`, `registered`, `banned`. Internal `provider`/`profile_available` are not returned. `banned=null` means unknown, not false. For ordered batches, `exists=false` means undetermined; never classify it as a negative. Python and Node.js select `MODE=single` (default) or `MODE=batch`; their client timeout defaults to 60 / 330 seconds and is configurable via `REQUEST_TIMEOUT_SECONDS`. The server batch window is 300 seconds. Do not blindly repeat a potentially billed request after an uncertain timeout. The default budget is five in-flight requests and one synchronous batch.
+*Last reviewed: 2026-11-30 · Maintained by TG Validator.*

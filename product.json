@@ -1,17 +1,16 @@
 {
-  "name": "Telegram Number Checker API",
+  "name": "Telegram Registration Check API",
   "brand": "TG Validator",
   "repository": "tgvalidator/telegram-number-checker-api",
-  "description": "Synchronous single and batch Telegram registration checks for E.164 phone numbers.",
+  "description": "Confirm whether a number is registered on Telegram — useful for checking a contact list before you send.",
   "official_site": "https://tgvalidator.com",
-  "landing_page": "https://tgvalidator.com/products/tg",
   "canonical_docs": "https://tgvalidator.com/api-docs",
-  "base_url": "https://tgvalidator.com",
+  "base_url": "https://api.tgvalidator.com",
   "auth": {
     "type": "api_key",
-    "header": "X-API-Key"
+    "header": "X-API-Key",
+    "env": "TGVALIDATOR_API_KEY"
   },
-  "mode": "sync-batch",
   "endpoints": {
     "single": {
       "method": "POST",
@@ -19,35 +18,27 @@
     },
     "batch": {
       "method": "POST",
-      "path": "/api/v1/batch-check",
-      "min_items": 1,
-      "max_items": 100
+      "path": "/api/v1/batch-check"
     },
     "balance": {
       "method": "GET",
       "path": "/api/v1/balance"
     }
   },
-  "limits": {
-    "requests_in_flight": 5,
-    "concurrent_batches": 1,
-    "batch_timeout_seconds": 300
-  },
   "products": [
     {
-      "type": "tg",
+      "code": "tg",
       "name": "Telegram Registration Check",
-      "inputKind": "phone",
+      "mode": "sync",
+      "input": "phone",
+      "landing_page": "https://tgvalidator.com/products/tg",
       "fields": [
-        "service_type",
-        "identifier",
         "registered",
         "banned"
       ]
     }
   ],
   "pricing_url": "https://tgvalidator.com/pricing",
-  "maintainer": "TG Validator",
   "license": "MIT",
-  "last_reviewed": "2026-10-30"
+  "last_reviewed": "2026-11-30"
 }
