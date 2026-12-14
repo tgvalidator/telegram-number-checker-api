@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: TG Validator Telegram Registration Check API
-  version: '2026-11-30'
+  version: '2026-12-14'
   description: Official TG Validator contract for tg.
   contact:
     url: https://tgvalidator.com/api-docs

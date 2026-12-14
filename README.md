@@ -8,6 +8,8 @@ Confirm whether a number is registered on Telegram — useful for checking a con
 - **Get an API key:** https://tgvalidator.com/register?utm_source=github&utm_medium=referral&utm_campaign=tgvalidator_telegram-number-checker-api
 - **Pricing:** https://tgvalidator.com/pricing
 
+Check one E.164 phone number or up to 100 per synchronous request. For a list, read `registered` only when `exists` is true. Otherwise the result is unknown.
+
 ## Products in this repository
 
 | Product | Code | How it runs | Input | Product page |
@@ -24,7 +26,7 @@ Confirm whether a number is registered on Telegram — useful for checking a con
 curl -X POST "https://api.tgvalidator.com/api/v1/check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "tg", "identifier": "+12025550101" }'
+  -d '{ "service_type": "tg", "identifier": "+13055550119" }'
 ```
 
 **Registered**
@@ -35,7 +37,7 @@ curl -X POST "https://api.tgvalidator.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "tg",
-    "identifier": "+12025550101",
+    "identifier": "+13055550119",
     "registered": true,
     "banned": false
   }
@@ -50,7 +52,7 @@ curl -X POST "https://api.tgvalidator.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "tg",
-    "identifier": "+12025550102",
+    "identifier": "+13055550102",
     "registered": false,
     "banned": null
   }
@@ -70,7 +72,7 @@ Send 1–100 numbers with one `service_type`. Results keep the input order and e
 curl -X POST "https://api.tgvalidator.com/api/v1/batch-check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "tg", "identifiers": ["+12025550101", "+12025550102", "12345"] }'
+  -d '{ "service_type": "tg", "identifiers": ["+13055550119", "+13055550102", "12345"] }'
 ```
 
 ```json
@@ -84,13 +86,13 @@ curl -X POST "https://api.tgvalidator.com/api/v1/batch-check" \
     "failed": 1,
     "results": [
       {
-        "identifier": "+12025550101",
+        "identifier": "+13055550119",
         "exists": true,
         "registered": true,
         "banned": false
       },
       {
-        "identifier": "+12025550102",
+        "identifier": "+13055550102",
         "exists": true,
         "registered": false,
         "banned": null
@@ -174,4 +176,4 @@ Process only identifiers you are authorized to check and follow applicable priva
 
 ---
 
-*Last reviewed: 2026-11-30 · Maintained by TG Validator.*
+*Last reviewed: 2026-12-14 · Maintained by TG Validator.*
