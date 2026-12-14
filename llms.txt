@@ -10,7 +10,7 @@
 ## Products
 - `tg` — Telegram Registration Check (phone number (E.164)): Confirm whether a number is registered on Telegram — useful for checking a contact list before you send. Product page: https://tgvalidator.com/products/tg
 
-Check one E.164 phone number or up to 100 per synchronous request. For a list, read `registered` only when `exists` is true. Otherwise the result is unknown.
+Check one E.164 phone number or up to 100 per synchronous request. For a list, read `registered` only when `exists` is true. Otherwise the result is unknown. Read `banned` alongside `registered`. A false registration result can reflect a ban, and `banned: null` leaves the ban status unknown.
 
 ## Integration facts
 - Base URL: https://api.tgvalidator.com. Auth header: X-API-Key. Envelope: {code, msg, data}; code 0 is success.

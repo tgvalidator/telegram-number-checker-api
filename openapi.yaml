@@ -192,7 +192,8 @@ components:
                 check banned separately.
             banned: &id009
               type: boolean
-              description: 'null'
+              nullable: true
+              description: Whether Telegram has banned the number. A null value means the ban status is unknown.
     BatchResult:
       type: object
       properties:

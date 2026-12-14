@@ -8,7 +8,7 @@ Confirm whether a number is registered on Telegram — useful for checking a con
 - **Get an API key:** https://tgvalidator.com/register?utm_source=github&utm_medium=referral&utm_campaign=tgvalidator_telegram-number-checker-api
 - **Pricing:** https://tgvalidator.com/pricing
 
-Check one E.164 phone number or up to 100 per synchronous request. For a list, read `registered` only when `exists` is true. Otherwise the result is unknown.
+Check one E.164 phone number or up to 100 per synchronous request. For a list, read `registered` only when `exists` is true. Otherwise the result is unknown. Read `banned` alongside `registered`. A false registration result can reflect a ban, and `banned: null` leaves the ban status unknown.
 
 ## Products in this repository
 
@@ -62,7 +62,7 @@ curl -X POST "https://api.tgvalidator.com/api/v1/check" \
 | Field | Type | Description |
 |---|---|---|
 | `registered` | boolean | Whether the number is registered on Telegram. false can mean unregistered or banned; check banned separately. |
-| `banned` | boolean | null |
+| `banned` | boolean or null | Whether Telegram has banned the number. A null value means the ban status is unknown. |
 
 ### Multi check — `POST /api/v1/batch-check`
 
@@ -111,7 +111,7 @@ curl -X POST "https://api.tgvalidator.com/api/v1/batch-check" \
 | `identifier` | string | Valid numbers are normalized to E.164. Invalid numbers retain the submitted value and return exists: false. |
 | `exists` | boolean | Whether this number produced a result. false means the format was invalid, the result was undetermined, or the check failed; when false, none of the fields below are present. |
 | `registered` | boolean | Whether the number is registered. Present only when exists is true, with the same meaning as the single check. |
-| `banned` | boolean | null |
+| `banned` | boolean or null | Whether Telegram has banned the number. A null value means the ban status is unknown. |
 
 `exists: false` means the item has no result (invalid format, undetermined or failed). Never read it as a negative answer.
 
